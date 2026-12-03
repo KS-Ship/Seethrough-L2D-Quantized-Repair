@@ -11,7 +11,7 @@ try:
 except Exception:
     folder_paths = None
 
-from .core import postprocess, load_psd_layers, composite
+from .core import postprocess, load_psd_layers, composite, build_psd_from_info
 
 
 def _output_dir():
@@ -58,6 +58,10 @@ class Live2D_PostProcess:
         else:
             rgba = np.dstack([img[:, :, :3], np.full(img.shape[:2], 255, np.uint8)])
         skip = tuple(x.strip() for x in skip_layers.split(",") if x.strip())
+        if str(psd_path).lower().endswith(".json"):
+            psd_path = build_psd_from_info(psd_path, _output_dir(), prefix=f"{prefix}_split")
+        if not os.path.exists(psd_path):
+            raise RuntimeError(f"PSD 不存在：{psd_path}（info_file 是 JSON 时需同目录存在层 PNG）")
         dst, comp = postprocess(
             psd_path, rgba, _output_dir(), prefix=prefix,
             skip_reorder=bool(skip_reorder), skip_simsplit=bool(skip_simsplit),

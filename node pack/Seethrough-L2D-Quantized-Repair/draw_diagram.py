@@ -74,7 +74,7 @@ arrow([(930, 220), (1030, 220)], "preview")
 dr.rounded_rectangle([40, 470, 690, 840], 10, fill=(255, 255, 255), outline=(200, 200, 200))
 dr.text((56, 484), "节点参数（默认值）", font=f(17), fill=(20, 20, 20))
 rows = [
-    ("prefix", "live2d_final", "输出文件名 / 下载名"),
+    ("prefix", "live2d_final", "输出文件名"),
     ("feather_px", "2.0", "⑥ 场羽化宽度"),
     ("feather_curve", "2.0", "⑥ 幂次（2=二次滑落）"),
     ("skip_layers", "eyelash-l,eyelash-r", "⑤⑥ 不处理的层"),
@@ -95,7 +95,7 @@ for name, default, desc in rows:
 dr.rounded_rectangle([720, 350, 1340, 840], 10, fill=(255, 255, 255), outline=(200, 200, 200))
 dr.text((736, 364), "输出", font=f(17), fill=(20, 20, 20))
 dr.text((736, 396), "ComfyUI/output/live2d_post/<prefix>.psd", font=f(13), fill=(30, 30, 30))
-dr.text((736, 420), "节点上的 Download Final PSD 可直接下载", font=f(12), fill=(90, 90, 90))
+dr.text((736, 420), "点 Save PSD As... 另存到任意位置", font=f(12), fill=(90, 90, 90))
 
 dr.text((736, 468), "必须接 MASK", font=f(17), fill=(180, 40, 40))
 dr.text((736, 500), "ComfyUI 的 IMAGE 是 RGB，透明通道在 MASK 里。", font=f(12), fill=(60, 60, 60))

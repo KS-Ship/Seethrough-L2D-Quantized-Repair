@@ -87,6 +87,36 @@ def write_psd(layers, W, H, dst):
     newpsd.save(dst)
 
 
+def build_psd_from_info(info_json, out_dir, prefix="split"):
+    """把 SeeThrough_SavePSD 的 _layers.json + 层 PNG 组装成磁盘 PSD。"""
+    import json
+
+    with open(info_json, encoding="utf-8") as fh:
+        info = json.load(fh)
+    W, H = int(info["width"]), int(info["height"])
+    base = os.path.dirname(os.path.abspath(info_json))
+    layers = []
+    for L in info.get("layers", []):
+        fp = os.path.join(base, L["filename"])
+        if not os.path.exists(fp):
+            continue
+        arr = np.array(Image.open(fp).convert("RGBA"))
+        h, w = arr.shape[:2]
+        x0, y0 = int(L["left"]), int(L["top"])
+        x1, y1 = min(x0 + w, W), min(y0 + h, H)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        rgb = np.zeros((H, W, 3), np.uint8)
+        alpha = np.zeros((H, W), np.uint8)
+        rgb[y0:y1, x0:x1] = arr[: y1 - y0, : x1 - x0, :3]
+        alpha[y0:y1, x0:x1] = arr[: y1 - y0, : x1 - x0, 3]
+        layers.append({"name": L["name"], "rgb": rgb, "alpha": alpha})
+    os.makedirs(out_dir, exist_ok=True)
+    dst = os.path.join(out_dir, f"{prefix}.psd")
+    write_psd(layers, W, H, dst)
+    return dst
+
+
 # ---------- ① 取交集 ----------
 
 def intersect(layers, O_has):
