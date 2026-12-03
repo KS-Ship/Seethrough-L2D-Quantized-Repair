@@ -51,7 +51,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--image", required=True)
     ap.add_argument("--psd", required=True)
-    ap.add_argument("--out", default=r"D:\tmp_psdpreview\diff081")
+    ap.add_argument("--out", default="./diff", help="输出目录")
     ap.add_argument("--color-tol", type=int, default=12,
                     help="颜色差超过这个值才算不同")
     ap.add_argument("--min-blob", type=int, default=60,

@@ -1,10 +1,16 @@
-# Seethrough-L2D-Quantized-Repair
-这个脚本对 See-through 量化模型产物的一些bug做了后处理：包括部件缺失，散落像素，色差等情况，减少后期修补步骤。
+# Live2D 分层拆分 · 交付包
+
+把一张动漫插画拆成 Live2D 可用的分层 PSD：部件完整、互不粘连、遮挡区有补全、可见区颜色取自原图。
+
+- 输入：See-through 拆分 PSD（ComfyUI output）
+- 产物：`<out>/6feather/feathered_field.psd`（768×768，23 层）
+
+---
 
 ## 一、目录说明
 
 ```
-Seethrough-L2D-Quantized-Repair/
+Live2D_精灵分层/
 ├─ README.md
 ├─ use the sign.png             使用示意图
 ├─ script/
@@ -80,9 +86,11 @@ python run_pipeline.py `
   --out   ".\out"
 ```
 
+用时约 **102 秒**（②重排 78s 占大头，可加 `--skip-reorder` 跳过）。
+
 ---
 
-## 四、贴合算法
+## 四、贴合算法（核心，一步完成）
 
 ```bash
 python fit_with_similarity_propagation.py \
@@ -95,7 +103,7 @@ python fit_with_similarity_propagation.py \
   --patch-gap 1 --iters 20
 ```
 
-内部顺序：
+内部顺序（同一个算法的连续动作，不是独立步骤）：
 
 | 顺序 | 动作 | 参数 | 本次数值 |
 |---|---|---|---|
@@ -189,6 +197,51 @@ handwear-l  legwear
 
 ---
 
+## 九、已废弃方案（不要再试）
+
+| 方案 | 废弃原因 |
+|---|---|
+| AI 放大（RealESRGAN x4 逐层） | 色差升到 21，过度锐化；颜色强制换原图后 AI 等于白算 |
+| 按线条分解（flood fill） | 线条不闭合，整幅连成一块（实测最大区域 374,569 px） |
+| Photoshop 内容识别填充自动化 | COM 可连，但 fill 命令持续报"当前不可用" |
+| 生成式补全（FLUX Fill / Qwen-Image-Edit / Qwen-Layered） | 画出人脸、留白、整图重建，均不可用 |
+| SAM 点选 / bodyseg 人像分割 | 只能粗分割，无部件语义 |
+| 按序镂空 `sequential_carve.py` | 先到先得，前层吃光后层 |
+| 补洞 `--fill-holes` | 已移除 |
+| 内收带 `--band-inward`（D2 段） | 用层自身色替换原图色，色差 6.91→10.78，得不偿失 |
+| 蒙版羽化 `--soft-edge` | 改动蒙版，被否 |
+| 交界羽化 `--assign-feather` | 已被 `--seam-skip 4 --seam-feather 5` 取代 |
+| 众数滤波 | 与代价函数互相拉扯（每轮 700px 振荡） |
+| 外扩 alpha | 层变胖互相遮挡，眼周发黑 |
+| `prune_islands.py` 当流程步骤 | 只是诊断工具 |
+
+---
+
+## 十、踩过的坑（改代码时注意）
+
+| # | 现象 | 原因 | 修复 |
+|---|---|---|---|
+| 1 | 层变成不透明灰块 | 透明存在 `-1` alpha 或 `-2` 蒙版两处 | 读 `min(topil alpha, mask)`，写按 `has_mask()` 分支 |
+| 2 | 取差图出现矩形块 | `diff_against.py` 只读 alpha 不读 mask | 合成时同样取 mask |
+| 3 | 清孤岛"没生效" | 只改 `labels`，写 PSD 用 `alpha` | 直接改 alpha |
+| 4 | 仍有 733 个碎点 | 连通判定阈值 `>16`，碎点是 1–16 弱值 | 先 `a[a<=16]=0` 再按 `>0` 判定 |
+| 5 | 每轮 700px 振荡不收敛 | 滤波与代价函数互相覆盖 | 写入 `frozen` 掩码，后续迭代不改 |
+| 6 | 补洞填出黑块 | 用原图色填，原图该处透明 → RGB=0 | 改用层自身颜色 inpaint |
+| 7 | 内收带出现黑点 | 3×3 均值未做 alpha 加权 | `blur(rgb*m)/blur(m)` |
+| 8 | 换图后交集裁掉 24.9% | `ORIG` 硬编码 `elf.png` | 三脚本加 `--orig` |
+| 9 | 写回 PSD 全黑 | 用画布坐标切片层内 RGB | 按原 bbox 整块写回 |
+| 10 | 广播错误 | 切片形状与邻域数组不一致 | 先构全图再按切片赋值 |
+
+---
+
+## 十一、换图怎么跑
+
+### ComfyUI 工作流（推荐）
+
+1. `LoadImage` 选新图
+2. `LoadImage.IMAGE` 和 `LoadImage.MASK` 直接接进 `Live2D_PostProcess`，原图随工作流传入，不用填路径
+3. 拆分 PSD 由 `JZL_SeeThrough_Output.psd_path` 自动接入
+4. Run
 
 ### 命令行脚本
 
@@ -199,7 +252,7 @@ handwear-l  legwear
 
 ---
 
-## 九、产物指标（健康范围）
+## 十二、产物指标（健康范围）
 
 | 步 | 指标 | 本次值 | 范围 |
 |---|---|---|---|
@@ -210,15 +263,3 @@ handwear-l  legwear
 | ④ | 缺失 | 0 px | 0 |
 | ⑤ | 半透明残留 | 0 | 0 |
 | ⑥ | 半透明像素 | 约 16,000 | — |
-
-## 十、关于 AI 辅助开发的声明 (AI Disclosure)
-
-本项目（以及仓库内的所有脚本）是在 AI 的深度辅助下 完成的。我没有任何系统性编程基础，我没有手敲过几行完整的 Python 代码，但这并不妨碍我构建出这套复杂的系统。
-
-为了透明和开源的纯粹，我必须做出以下声明：
-
-1. AI 扮演的角色：仓库中的绝大多数代码语法、API 调用、以及基础脚本框架，均由大语言模型（DeepSeek）及 AI Agent 工具生成。
-2. 人类扮演的角色：系统的核心架构设计、流水线逻辑、痛点拆解，完全由我本人构思。我在与 AI 配合的过程中，通过极强的工程逻辑不断调整，最终跑通了这份修复脚本。
-3. 关于代码质量：由于代码主要由 AI 生成，你可能会在里面看到冗余的代码、不那么优雅的实现方式，甚至偶尔的“屎山”。我接受所有的代码重构 PR 和 Issue 指正。
-
-如果你对这个底层逻辑感兴趣，欢迎交流。如果它帮到了你，请给我点个 Star ⭐！

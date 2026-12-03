@@ -18,9 +18,6 @@ from psd_tools.api.layers import PixelLayer
 from psd_tools.constants import Compression
 
 
-OUT_DEFAULT = r"D:\Comfy-Desktop\ComfyUI-Installs\live2d\simsplit"
-
-
 def load_orig(size, path=None):
     img = Image.open(path).convert("RGBA")
     W, H = img.size
@@ -57,7 +54,7 @@ def read_layers(psd, W, H):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--psd", required=True)
-    ap.add_argument("--out", default=OUT_DEFAULT)
+    ap.add_argument("--out", required=True, help="输出目录")
     ap.add_argument("--tol", type=int, default=20)
     ap.add_argument("--iters", type=int, default=400)
     ap.add_argument("--alpha-th", type=int, default=16)

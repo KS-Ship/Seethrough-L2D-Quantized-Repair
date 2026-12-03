@@ -5,9 +5,9 @@
 ## 环境
 
 ```powershell
-$env:PYTHONPATH='D:\tmp_psdtools'
+$env:PYTHONPATH='<psd_tools 所在目录>'
 $env:PYTHONIOENCODING='utf-8'
-$py='D:\Comfy-Desktop\ComfyUI-Installs\live2d\ComfyUI\.venv\Scripts\python.exe'
+$py='<python.exe 路径>'
 ```
 
 依赖：`psd_tools`、`opencv-python`、`numpy`、`Pillow`。

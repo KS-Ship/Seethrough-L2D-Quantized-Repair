@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """生成节点使用示意图。"""
 import math
+import os
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -114,5 +115,5 @@ for s in steps:
     dr.text((736, yy), s, font=f(12), fill=(60, 60, 60))
     yy += 24
 
-img.save(r"D:\桌面\Live2D_精灵分层\节点\Seethrough-L2D-Quantized-Repair\使用示意.png")
+img.save(os.path.join(os.path.dirname(os.path.abspath(__file__)), "使用示意.png"))
 print("ok", img.size)
