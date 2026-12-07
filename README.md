@@ -8,6 +8,8 @@
 <img width="1536" height="768" alt="Effect display picture" src="https://github.com/user-attachments/assets/780b1532-05ee-4332-b8a5-d136d334cc1c" />
 (使用了原神的角色立绘作为素材使用，如有侵权请联系我删除)
 
+下载链接[Seethrough-L2D-Quantized-Repair.zip](https://github.com/user-attachments/files/35997160/Seethrough-L2D-Quantized-Repair.zip)
+
 
 ## 一、目录说明
 
