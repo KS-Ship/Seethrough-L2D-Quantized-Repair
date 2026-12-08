@@ -8,7 +8,8 @@
 
 (使用了原神的角色立绘作为素材使用，如有侵权请联系我删除)
 
-下载链接[Seethrough-L2D-Quantized-Repair.zip](https://github.com/user-attachments/files/36029257/Seethrough-L2D-Quantized-Repair.zip)
+下载链接[Seethrough-L2D-Quantized-Repair.zip](https://github.com/user-attachments/files/36030400/Seethrough-L2D-Quantized-Repair.zip)
+
 
 
 ## 一、目录说明
