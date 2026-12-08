@@ -1,7 +1,8 @@
-<img width="1400" height="880" alt="use the sign" src="https://github.com/user-attachments/assets/0499fb8e-b1ee-4e02-a851-3ce14432d94c" /># Seethrough-L2D-Quantized-Repair
+# Seethrough-L2D-Quantized-Repair
+
 这个脚本对 See-through 量化模型产物的一些bug做了后处理：包括部件缺失，散落像素，色差等情况，减少后期修补步骤。
 
-使用示意图
+使用示意图<img width="1400" height="880" alt="use the sign" src="https://github.com/user-attachments/assets/0499fb8e-b1ee-4e02-a851-3ce14432d94c" /># Seethrough-L2D-Quantized-Repair
 
 效果示意图<img width="1536" height="768" alt="Effect display picture" src="https://github.com/user-attachments/assets/780b1532-05ee-4332-b8a5-d136d334cc1c" />
 
