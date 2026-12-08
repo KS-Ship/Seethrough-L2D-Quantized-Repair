@@ -1,14 +1,13 @@
-# Seethrough-L2D-Quantized-Repair
+<img width="1400" height="880" alt="use the sign" src="https://github.com/user-attachments/assets/0499fb8e-b1ee-4e02-a851-3ce14432d94c" /># Seethrough-L2D-Quantized-Repair
 这个脚本对 See-through 量化模型产物的一些bug做了后处理：包括部件缺失，散落像素，色差等情况，减少后期修补步骤。
 
 使用示意图
-<img width="1400" height="880" alt="use the sign" src="https://github.com/user-attachments/assets/219bf405-80aa-4cd3-add4-7321e8c1ef78" />
 
-效果示意图
-<img width="1536" height="768" alt="Effect display picture" src="https://github.com/user-attachments/assets/780b1532-05ee-4332-b8a5-d136d334cc1c" />
+效果示意图<img width="1536" height="768" alt="Effect display picture" src="https://github.com/user-attachments/assets/780b1532-05ee-4332-b8a5-d136d334cc1c" />
+
 (使用了原神的角色立绘作为素材使用，如有侵权请联系我删除)
 
-下载链接[Seethrough-L2D-Quantized-Repair.zip](https://github.com/user-attachments/files/35997160/Seethrough-L2D-Quantized-Repair.zip)
+下载链接[Seethrough-L2D-Quantized-Repair.zip](https://github.com/user-attachments/files/36029257/Seethrough-L2D-Quantized-Repair.zip)
 
 
 ## 一、目录说明
@@ -26,11 +25,10 @@ Seethrough-L2D-Quantized-Repair/
 │   ├─ binarize_alpha.py        ⑤ 二值化
 │   ├─ feather_field.py         ⑥ 场羽化
 │   ├─ patch_missing.py         补缺失（备用）
-│   ├─ prune_islands.py         诊断：层内碎块分布
+│   ├─ prune_islands.py         清理：层内浮岛（会删像素，输出 pruned.psd）
 │   ├─ diff_against.py          诊断：取差（缺失/多余/色差）
 │   └─ layer-identify/          诊断：逐层统计与五档分级
-└─ node pack/
-    └─ Seethrough-L2D-Quantized-Repair/   ComfyUI 节点包（core.py / nodes.py / web / README）
+└─ Seethrough-L2D-Quantized-Repair/   ComfyUI 节点包（core.py / nodes.py / web / README）
 ```
 
 产物不随包保存，跑流水线输出到 `--out` 指定的目录；节点输出到 `ComfyUI/output/live2d_post/`。
@@ -43,6 +41,8 @@ Seethrough-L2D-Quantized-Repair/
 |---|---|
 | Python | ComfyUI 自带 venv（`<ComfyUI>/.venv/Scripts/python.exe`） |
 | psd_tools | 自行安装（`pip install psd-tools`），或用独立目录加进 PYTHONPATH |
+| opencv-python / numpy | 必装（`pip install opencv-python numpy`） |
+| scipy | 只有 `patch_missing.py`、`diff_against.py` 需要 |
 | ComfyUI | （仅See-through拆分步骤需要） |
 | 拆分入口 | 任意能调用 See-through 节点的脚本或工作流 |
 
